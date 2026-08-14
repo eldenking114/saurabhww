@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>X vs O — Tic Tac Toe</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at top, #243b55, #141e30 55%, #080d16);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.game {
+    width: 95%;
+    max-width: 450px;
+    text-align: center;
+    padding: 20px 0;
+}
+
+h1 {
+    font-size: 42px;
+    letter-spacing: 4px;
+    margin-bottom: 5px;
+}
+
+.subtitle {
+    color: #aebbd0;
+    margin-bottom: 22px;
+}
+
+/* MODE BUTTONS */
+
+.mode-buttons {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.mode-btn {
+    flex: 1;
+    padding: 13px 10px;
+    border: none;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.08);
+    color: #b8c4d6;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.mode-btn:hover {
+    background: rgba(255,255,255,0.15);
+}
+
+.mode-btn.active {
+    background: #2563eb;
+    color: white;
+    box-shadow: 0 0 20px rgba(37,99,235,0.4);
+}
+
+/* SCORE */
+
+.scoreboard {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.score {
+    flex: 1;
+    padding: 13px 8px;
+    border-radius: 15px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+}
+
+.score span {
+    display: block;
+    font-size: 12px;
+    color: #9caac0;
+    margin-bottom: 5px;
+}
+
+.score strong {
+    font-size: 27px;
+}
+
+/* TURN */
+
+.turn {
+    margin-bottom: 15px;
+    font-size: 18px;
+    font-weight: bold;
+    color: #dce6f5;
+}
+
+.message {
+    min-height: 28px;
+    margin: 18px 0;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+/* BOARD */
+
+.board {
+    width: min(90vw, 390px);
+    height: min(90vw, 390px);
+    margin: auto;
+
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.cell {
+    border: none;
+    border-radius: 18px;
+
+    background: rgba(255,255,255,0.09);
+    border: 1px solid rgba(255,255,255,0.12);
+
+    color: white;
+    font-size: clamp(45px, 15vw, 75px);
+    font-weight: 900;
+
+    cursor: pointer;
+
+    transition: 0.2s ease;
+}
+
+.cell:hover {
+    transform: scale(1.04);
+    background: rgba(255,255,255,0.15);
+}
+
+.cell.x {
+    color: #4ddcff;
+    text-shadow: 0 0 25px #4ddcff;
+}
+
+.cell.o {
+    color: #ff5f8f;
+    text-shadow: 0 0 25px #ff5f8f;
+}
+
+.cell.winner {
+    animation: winner 0.7s infinite alternate;
+}
+
+@keyframes winner {
+    from {
+        transform: scale(1);
+    }
+
+    to {
+        transform: scale(1.08);
+    }
+}
+
+/* BUTTONS */
+
+.buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+.action {
+    border: none;
+    padding: 13px 18px;
+    border-radius: 12px;
+
+    font-size: 14px;
+    font-weight: bold;
+
+    cursor: pointer;
+    color: white;
+
+    background: #334155;
+
+    transition: 0.2s;
+}
+
+.action:hover {
+    transform: translateY(-2px);
+    background: #475569;
+}
+
+.reset {
+    background: #e11d48;
+}
+
+.reset:hover {
+    background: #be123c;
+}
+
+/* COMPUTER THINKING */
+
+.thinking {
+    color: #fbbf24;
+}
+
+/* MOBILE */
+
+@media (max-width: 400px) {
+
+    h1 {
+        font-size: 34px;
+    }
+
+    .board {
+        gap: 8px;
+    }
+
+    .cell {
+        border-radius: 13px;
+    }
+
+    .action {
+        padding: 12px 14px;
+        font-size: 13px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+    <h1>X vs O</h1>
+
+    <div class="subtitle">
+        Tic-Tac-Toe Battle
+    </div>
+
+
+    <!-- GAME MODES -->
+
+    <div class="mode-buttons">
+
+        <button
+            id="localMode"
+            class="mode-btn active"
+            onclick="setMode('local')"
+        >
+            🧑‍🤝‍🧑 Local
+        </button>
+
+        <button
+            id="computerMode"
+            class="mode-btn"
+            onclick="setMode('computer')"
+        >
+            🤖 Computer
+        </button>
+
+    </div>
+
+
+    <!-- SCORE -->
+
+    <div class="scoreboard">
+
+        <div class="score">
+
+            <span id="xLabel">
+                PLAYER X
+            </span>
+
+            <strong id="scoreX">
+                0
+            </strong>
+
+        </div>
+
+
+        <div class="score">
+
+            <span>
+                DRAWS
+            </span>
+
+            <strong id="scoreDraw">
+                0
+            </strong>
+
+        </div>
+
+
+        <div class="score">
+
+            <span id="oLabel">
+                PLAYER O
+            </span>
+
+            <strong id="scoreO">
+                0
+            </strong>
+
+        </div>
+
+    </div>
+
+
+    <!-- TURN -->
+
+    <div
+        class="turn"
+        id="turn"
+    >
+        Player X's Turn
+    </div>
+
+
+    <!-- BOARD -->
+
+    <div
+        class="board"
+        id="board"
+    >
+
+        <button class="cell" data-index="0"></button>
+        <button class="cell" data-index="1"></button>
+        <button class="cell" data-index="2"></button>
+
+        <button class="cell" data-index="3"></button>
+        <button class="cell" data-index="4"></button>
+        <button class="cell" data-index="5"></button>
+
+        <button class="cell" data-index="6"></button>
+        <button class="cell" data-index="7"></button>
+        <button class="cell" data-index="8"></button>
+
+    </div>
+
+
+    <!-- MESSAGE -->
+
+    <div
+        class="message"
+        id="message"
+    ></div>
+
+
+    <!-- CONTROLS -->
+
+    <div class="buttons">
+
+        <button
+            class="action"
+            onclick="newRound()"
+        >
+            🔄 New Round
+        </button>
+
+        <button
+            class="action reset"
+            onclick="resetGame()"
+        >
+            🗑 Reset Score
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* ==========================================
+   GAME VARIABLES
+========================================== */
+
+const cells = document.querySelectorAll(".cell");
+
+const turnText =
+    document.getElementById("turn");
+
+const message =
+    document.getElementById("message");
+
+const scoreXElement =
+    document.getElementById("scoreX");
+
+const scoreOElement =
+    document.getElementById("scoreO");
+
+const scoreDrawElement =
+    document.getElementById("scoreDraw");
+
+const xLabel =
+    document.getElementById("xLabel");
+
+const oLabel =
+    document.getElementById("oLabel");
+
+const localModeButton =
+    document.getElementById("localMode");
+
+const computerModeButton =
+    document.getElementById("computerMode");
+
+
+let board = [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+];
+
+let currentPlayer = "X";
+
+let gameActive = true;
+
+let gameMode = "local";
+
+let scoreX = 0;
+let scoreO = 0;
+let scoreDraw = 0;
+
+
+/*
+    This variable controls
+    alternate first move.
+
+    false:
+    Player X starts.
+
+    true:
+    Computer O starts.
+*/
+
+let computerStartsNext = false;
+
+
+const winningPatterns = [
+
+    [0, 1, 2],
+    [3, 4, 5],
+    [6, 7, 8],
+
+    [0, 3, 6],
+    [1, 4, 7],
+    [2, 5, 8],
+
+    [0, 4, 8],
+    [2, 4, 6]
+
+];
+
+
+/* ==========================================
+   CELL CLICK
+========================================== */
+
+cells.forEach(cell => {
+
+    cell.addEventListener("click", () => {
+
+        const index =
+            Number(cell.dataset.index);
+
+        if (!gameActive) {
+            return;
+        }
+
+        if (board[index] !== "") {
+            return;
+        }
+
+        /*
+            In computer mode,
+            don't allow player to click
+            while computer is thinking.
+        */
+
+        if (
+            gameMode === "computer" &&
+            currentPlayer === "O"
+        ) {
+            return;
+        }
+
+        makeMove(index, currentPlayer);
+
+    });
+
+});
+
+
+/* ==========================================
+   MAKE MOVE
+========================================== */
+
+function makeMove(index, player) {
+
+    if (!gameActive) {
+        return;
+    }
+
+    if (board[index] !== "") {
+        return;
+    }
+
+    board[index] = player;
+
+    cells[index].textContent = player;
+
+    cells[index].classList.add(
+        player.toLowerCase()
+    );
+
+    checkWinner();
+
+}
+
+
+/* ==========================================
+   CHECK WINNER
+========================================== */
+
+function checkWinner() {
+
+    let winningPattern = null;
+
+
+    for (const pattern of winningPatterns) {
+
+        const [a, b, c] = pattern;
+
+        if (
+            board[a] !== "" &&
+            board[a] === board[b] &&
+            board[a] === board[c]
+        ) {
+
+            winningPattern = pattern;
+
+            break;
+
+        }
+
+    }
+
+
+    /* WIN */
+
+    if (winningPattern) {
+
+        gameActive = false;
+
+
+        winningPattern.forEach(index => {
+
+            cells[index]
+                .classList
+                .add("winner");
+
+        });
+
+
+        if (currentPlayer === "X") {
+
+            scoreX++;
+
+            scoreXElement.textContent =
+                scoreX;
+
+            if (gameMode === "computer") {
+
+                message.textContent =
+                    "🎉 You Win!";
+
+            } else {
+
+                message.textContent =
+                    "🎉 Player X Wins!";
+
+            }
+
+        } else {
+
+            scoreO++;
+
+            scoreOElement.textContent =
+                scoreO;
+
+            if (gameMode === "computer") {
+
+                message.textContent =
+                    "🤖 Computer Wins!";
+
+            } else {
+
+                message.textContent =
+                    "🎉 Player O Wins!";
+
+            }
+
+        }
+
+
+        turnText.textContent =
+            "Game Over";
+
+
+        /*
+            Alternate who starts
+            the next round.
+        */
+
+        if (gameMode === "computer") {
+
+            computerStartsNext =
+                !computerStartsNext;
+
+        }
+
+
+        return;
+
+    }
+
+
+    /* DRAW */
+
+    if (!board.includes("")) {
+
+        gameActive = false;
+
+        scoreDraw++;
+
+        scoreDrawElement.textContent =
+            scoreDraw;
+
+        message.textContent =
+            "🤝 It's a Draw!";
+
+        turnText.textContent =
+            "Game Over";
+
+
+        if (gameMode === "computer") {
+
+            computerStartsNext =
+                !computerStartsNext;
+
+        }
+
+        return;
+
+    }
+
+
+    /* CHANGE PLAYER */
+
+    currentPlayer =
+        currentPlayer === "X"
+            ? "O"
+            : "X";
+
+
+    updateTurn();
+
+
+    /*
+        Computer's turn
+    */
+
+    if (
+        gameMode === "computer" &&
+        currentPlayer === "O" &&
+        gameActive
+    ) {
+
+        computerTurn();
+
+    }
+
+}
+
+
+/* ==========================================
+   UPDATE TURN
+========================================== */
+
+function updateTurn() {
+
+    if (
+        gameMode === "computer" &&
+        currentPlayer === "O"
+    ) {
+
+        turnText.textContent =
+            "🤖 Computer's Turn";
+
+    } else {
+
+        turnText.textContent =
+            `Player ${currentPlayer}'s Turn`;
+
+    }
+
+}
+
+
+/* ==========================================
+   COMPUTER TURN
+========================================== */
+
+function computerTurn() {
+
+    gameActive = true;
+
+    turnText.textContent =
+        "🤖 Computer is thinking...";
+
+    turnText.classList.add("thinking");
+
+
+    /*
+        Small delay makes the computer
+        feel more natural.
+    */
+
+    setTimeout(() => {
+
+        if (!gameActive) {
+            return;
+        }
+
+        const bestMove =
+            getBestMove();
+
+        makeMove(bestMove, "O");
+
+        turnText.classList.remove(
+            "thinking"
+        );
+
+    }, 500);
+
+}
+
+
+/* ==========================================
+   MINIMAX AI
+========================================== */
+
+function getBestMove() {
+
+    let bestScore = -Infinity;
+
+    let move;
+
+
+    for (let i = 0; i < 9; i++) {
+
+        if (board[i] === "") {
+
+            board[i] = "O";
+
+            let score =
+                minimax(
+                    board,
+                    0,
+                    false
+                );
+
+            board[i] = "";
+
+
+            if (score > bestScore) {
+
+                bestScore = score;
+
+                move = i;
+
+            }
+
+        }
+
+    }
+
+
+    return move;
+
+}
+
+
+/* ==========================================
+   MINIMAX
+========================================== */
+
+function minimax(
+    position,
+    depth,
+    isMaximizing
+) {
+
+    const result =
+        evaluateBoard(position);
+
+
+    if (result !== null) {
+
+        return result - depth;
+
+    }
+
+
+    if (isMaximizing) {
+
+        let bestScore = -Infinity;
+
+
+        for (let i = 0; i < 9; i++) {
+
+            if (position[i] === "") {
+
+                position[i] = "O";
+
+                const score =
+                    minimax(
+                        position,
+                        depth + 1,
+                        false
+                    );
+
+                position[i] = "";
+
+                bestScore =
+                    Math.max(
+                        bestScore,
+                        score
+                    );
+
+            }
+
+        }
+
+
+        return bestScore;
+
+    } else {
+
+        let bestScore = Infinity;
+
+
+        for (let i = 0; i < 9; i++) {
+
+            if (position[i] === "") {
+
+                position[i] = "X";
+
+                const score =
+                    minimax(
+                        position,
+                        depth + 1,
+                        true
+                    );
+
+                position[i] = "";
+
+                bestScore =
+                    Math.min(
+                        bestScore,
+                        score
+                    );
+
+            }
+
+        }
+
+
+        return bestScore;
+
+    }
+
+}
+
+
+/* ==========================================
+   AI BOARD EVALUATION
+========================================== */
+
+function evaluateBoard(position) {
+
+    for (const pattern of winningPatterns) {
+
+        const [a, b, c] = pattern;
+
+
+        if (
+            position[a] !== "" &&
+            position[a] === position[b] &&
+            position[a] === position[c]
+        ) {
+
+            if (position[a] === "O") {
+                return 10;
+            }
+
+            if (position[a] === "X") {
+                return -10;
+            }
+
+        }
+
+    }
+
+
+    if (!position.includes("")) {
+        return 0;
+    }
+
+
+    return null;
+
+}
+
+
+/* ==========================================
+   CHANGE MODE
+========================================== */
+
+function setMode(mode) {
+
+    gameMode = mode;
+
+
+    localModeButton.classList.remove(
+        "active"
+    );
+
+    computerModeButton.classList.remove(
+        "active"
+    );
+
+
+    if (mode === "local") {
+
+        localModeButton.classList.add(
+            "active"
+        );
+
+        xLabel.textContent =
+            "PLAYER X";
+
+        oLabel.textContent =
+            "PLAYER O";
+
+    } else {
+
+        computerModeButton.classList.add(
+            "active"
+        );
+
+        xLabel.textContent =
+            "YOU";
+
+        oLabel.textContent =
+            "COMPUTER";
+
+    }
+
+
+    /*
+        Reset scores when switching
+        game modes.
+    */
+
+    scoreX = 0;
+    scoreO = 0;
+    scoreDraw = 0;
+
+    scoreXElement.textContent = "0";
+    scoreOElement.textContent = "0";
+    scoreDrawElement.textContent = "0";
+
+
+    computerStartsNext = false;
+
+    newRound();
+
+}
+
+
+/* ==========================================
+   NEW ROUND
+========================================== */
+
+function newRound() {
+
+    board = [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+    ];
+
+    gameActive = true;
+
+    message.textContent = "";
+
+
+    cells.forEach(cell => {
+
+        cell.textContent = "";
+
+        cell.classList.remove(
+            "x",
+            "o",
+            "winner"
+        );
+
+    });
+
+
+    /*
+        LOCAL MODE
+        Always X starts.
+    */
+
+    if (gameMode === "local") {
+
+        currentPlayer = "X";
+
+        updateTurn();
+
+        return;
+
+    }
+
+
+    /*
+        COMPUTER MODE
+
+        Round 1:
+        Player X starts.
+
+        Round 2:
+        Computer O starts.
+
+        Round 3:
+        Player X starts.
+
+        Round 4:
+        Computer O starts.
+
+        And so on.
+    */
+
+    if (computerStartsNext) {
+
+        currentPlayer = "O";
+
+        turnText.textContent =
+            "🤖 Computer starts!";
+
+        computerTurn();
+
+    } else {
+
+        currentPlayer = "X";
+
+        turnText.textContent =
+            "Your Turn — X";
+
+    }
+
+}
+
+
+/* ==========================================
+   RESET EVERYTHING
+========================================== */
+
+function resetGame() {
+
+    scoreX = 0;
+    scoreO = 0;
+    scoreDraw = 0;
+
+    scoreXElement.textContent = "0";
+    scoreOElement.textContent = "0";
+    scoreDrawElement.textContent = "0";
+
+
+    computerStartsNext = false;
+
+
+    newRound();
+
+}
+
+</script>
+
+</body>
+</html>
